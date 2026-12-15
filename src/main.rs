@@ -36,15 +36,8 @@ fn main() {
         let bounds = Bounds::centered(None, size(px(1200.), px(768.)), cx);
         let mut options = TitleBar::window_options();
         options.window_bounds = Some(WindowBounds::Windowed(bounds));
-        // options.window_bounds = Some(WindowBounds::Windowed(bounds));
-        // let options = WindowOptions {
-        //     window_bounds: Some(WindowBounds::Windowed(bounds)),
-        //     ..WindowOptions::default()
-        //     ..TitileBar::window_options()
-        // };
 
-        open_window(options, cx, |window, cx| {
-            window.set_window_title("File Batch");
+        open_window(options, cx, |_, cx| {
             cx.new(|_| MainView::new())
         })
         .detach_and_log_err(cx);
