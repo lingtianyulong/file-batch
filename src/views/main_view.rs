@@ -1,3 +1,4 @@
+use super::main_menu::MainMenuView;
 use gpui_kit::component::{
     TitleBar,
     button::{Button, ButtonVariants},
@@ -14,7 +15,7 @@ impl MainView {
 }
 
 impl Render for MainView {
-    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         div()
             .flex()
             .flex_col()
@@ -35,22 +36,23 @@ impl Render for MainView {
                 // 主界面
                 div()
                     .flex()
-                    .flex_col()
+                    .flex_row()
                     .size_full()
                     .bg(rgb(0xffffff))
                     .items_center()
                     .justify_center()
-                    .gap_2()
-                    .child(Label::new("Hello, World!"))
-                    .child(
-                        Button::new("hello")
-                            .success()
-                            .label("Click me")
-                            .tooltip("Click me to show a tooltip.")
-                            .on_click(|_, _, _| {
-                                println!("Clicked!");
-                            }),
-                    ),
+                    // 主界面中的 siderbar view
+                    .child(cx.new(|_| MainMenuView::new())), // .gap_2()
+                                                             // .child(Label::new("Hello, World!"))
+                                                             // .child(
+                                                             //     Button::new("hello")
+                                                             //         .success()
+                                                             //         .label("Click me")
+                                                             //         .tooltip("Click me to show a tooltip.")
+                                                             //         .on_click(|_, _, _| {
+                                                             //             println!("Clicked!");
+                                                             //         }),
+                                                             // ),
             )
     }
 }
