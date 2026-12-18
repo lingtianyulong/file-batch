@@ -1,4 +1,6 @@
 mod views;
+mod components;
+
 use views::main_view::MainView;
 
 use std::borrow::Cow;
@@ -21,7 +23,7 @@ impl AssetSource for AppAssets {
             "icon/icon.png" => Ok(Some(Cow::Borrowed(include_bytes!(
                 "../assets/icon/icon.png"
             )))),
-            _ => gpui_kit::assets::Assets.load(path),
+            _ => gpui_kit::assets::AllAssets.load(path),
         }
     }
 
@@ -38,7 +40,7 @@ fn main() {
         options.window_bounds = Some(WindowBounds::Windowed(bounds));
 
         open_window(options, cx, |_, cx| {
-            cx.new(|_| MainView::new())
+            cx.new(MainView::new)
         })
         .detach_and_log_err(cx);
     });

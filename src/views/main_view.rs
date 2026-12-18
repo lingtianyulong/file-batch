@@ -1,21 +1,26 @@
-use super::main_menu::MainMenuView;
+
 use gpui_kit::component::{
     TitleBar,
     button::{Button, ButtonVariants},
     label::Label,
 };
 use gpui_kit::*;
+use crate::components::side_menu::*;
 
-pub struct MainView;
+pub struct MainView {
+    side_menu: Entity<SideMenu>,
+}
 
 impl MainView {
-    pub fn new() -> Self {
-        Self
+    pub fn new(cx: &mut Context<Self>) -> Self {
+        Self {
+            side_menu: cx.new(|_| SideMenu::new()),
+        }
     }
 }
 
 impl Render for MainView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div()
             .flex()
             .flex_col()
@@ -42,7 +47,7 @@ impl Render for MainView {
                     .items_center()
                     .justify_center()
                     // 主界面中的 siderbar view
-                    .child(cx.new(|_| MainMenuView::new())), // .gap_2()
+                    .child(self.side_menu.clone()), // .gap_2()
                                                              // .child(Label::new("Hello, World!"))
                                                              // .child(
                                                              //     Button::new("hello")
