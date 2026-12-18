@@ -3,8 +3,19 @@ use crate::enums::page::*;
 use gpui_kit::component::TitleBar;
 use gpui_kit::*;
 
+use crate::views::batch_view::BatchView;
+use crate::views::files_view::FilesView;
+use crate::views::search_view::SearchView;
+use crate::views::setting_view::SettingsView;
+use crate::views::tool_view::ToolView;
+
 pub struct MainView {
     current_page: Page,
+    files_view: Entity<FilesView>,
+    settings_view: Entity<SettingsView>,
+    batch_view: Entity<BatchView>,
+    search_view: Entity<SearchView>,
+    tool_view: Entity<ToolView>,
     side_menu: Entity<SideMenu>,
 }
 
@@ -32,17 +43,22 @@ impl MainView {
 
         Self {
             current_page: Page::Files,
+            files_view: cx.new(|_| FilesView::new()),
+            settings_view: cx.new(|_| SettingsView::new()),
+            batch_view: cx.new(|_| BatchView::new()),
+            search_view: cx.new(|_| SearchView::new()),
+            tool_view: cx.new(|_| ToolView::new()),
             side_menu: menu,
         }
     }
 
-    fn render_page(&mut self, _cx: &mut Context<Self>) -> impl IntoElement {
+    fn render_page(&mut self, _cx: &mut Context<Self>) -> AnyView {
         match self.current_page {
-            Page::Files => div().child("Files 页面"),
-            Page::Batch => div().child("Batch 页面"),
-            Page::Search => div().child("Search 页面"),
-            Page::Tools => div().child("Tools 页面"),
-            Page::Setting => div().child("Setting 页面"),
+            Page::Files => self.files_view.clone().into(),
+            Page::Setting => self.settings_view.clone().into(),
+            Page::Batch => self.batch_view.clone().into(),
+            Page::Search => self.search_view.clone().into(),
+            Page::Tools => self.tool_view.clone().into(),
         }
     }
 }
