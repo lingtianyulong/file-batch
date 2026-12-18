@@ -1,26 +1,54 @@
-
-use gpui_kit::component::{
-    TitleBar,
-    button::{Button, ButtonVariants},
-    label::Label,
-};
-use gpui_kit::*;
 use crate::components::side_menu::*;
+use crate::enums::page::*;
+use gpui_kit::component::TitleBar;
+use gpui_kit::*;
 
 pub struct MainView {
+    current_page: Page,
     side_menu: Entity<SideMenu>,
 }
 
 impl MainView {
     pub fn new(cx: &mut Context<Self>) -> Self {
+        // 初始化侧边菜单
+        let menu = cx.new(|_| SideMenu::new());
+
+        // 订阅侧边菜单的 PageSelected 事件
+        let menu_event = menu.clone();
+
+        cx.subscribe(&menu, move |this, _, event: &PageSelected, cx| {
+            // 更新当前页面
+            this.current_page = event.0;
+            // 同步 SideMenu 选中状态
+            menu_event.update(cx, |m, cx| {
+                m.selected_page = event.0;
+                cx.notify();
+            });
+
+            // 通知主界面更新
+            cx.notify();
+        })
+        .detach();
+
         Self {
-            side_menu: cx.new(|_| SideMenu::new()),
+            current_page: Page::Files,
+            side_menu: menu,
+        }
+    }
+
+    fn render_page(&mut self, _cx: &mut Context<Self>) -> impl IntoElement {
+        match self.current_page {
+            Page::Files => div().child("Files 页面"),
+            Page::Batch => div().child("Batch 页面"),
+            Page::Search => div().child("Search 页面"),
+            Page::Tools => div().child("Tools 页面"),
+            Page::Setting => div().child("Setting 页面"),
         }
     }
 }
 
 impl Render for MainView {
-    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         div()
             .flex()
             .flex_col()
@@ -47,17 +75,8 @@ impl Render for MainView {
                     .items_center()
                     .justify_center()
                     // 主界面中的 siderbar view
-                    .child(self.side_menu.clone()), // .gap_2()
-                                                             // .child(Label::new("Hello, World!"))
-                                                             // .child(
-                                                             //     Button::new("hello")
-                                                             //         .success()
-                                                             //         .label("Click me")
-                                                             //         .tooltip("Click me to show a tooltip.")
-                                                             //         .on_click(|_, _, _| {
-                                                             //             println!("Clicked!");
-                                                             //         }),
-                                                             // ),
+                    .child(self.side_menu.clone())
+                    .child(div().flex_1().h_full().p_4().child(self.render_page(cx))),
             )
     }
 }

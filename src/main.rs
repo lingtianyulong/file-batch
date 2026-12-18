@@ -1,5 +1,6 @@
 mod views;
 mod components;
+mod enums;
 
 use views::main_view::MainView;
 
