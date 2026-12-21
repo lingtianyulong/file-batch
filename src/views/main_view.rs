@@ -22,7 +22,7 @@ pub struct MainView {
 impl MainView {
     pub fn new(cx: &mut Context<Self>) -> Self {
         // 初始化侧边菜单
-        let menu = cx.new(|_| SideMenu::new());
+        let menu = cx.new(|_| SideMenu::new(Page::Files));
 
         // 订阅侧边菜单的 PageSelected 事件
         let menu_event = menu.clone();
@@ -88,11 +88,20 @@ impl Render for MainView {
                     .flex_row()
                     .size_full()
                     .bg(rgb(0xffffff))
-                    .items_center()
-                    .justify_center()
-                    // 主界面中的 siderbar view
+                    // 左侧：侧边菜单
                     .child(self.side_menu.clone())
-                    .child(div().flex_1().h_full().p_4().child(self.render_page(cx))),
+                    // 右侧：页面内容，占满剩余宽度并左上对齐
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .flex_1()
+                            .h_full()
+                            .items_start()
+                            .justify_start()
+                            .p_4()
+                            .child(self.render_page(cx)),
+                    ),
             )
     }
 }
