@@ -38,8 +38,9 @@ impl Render for SideMenu {
                 Sidebar::new("main-sider")
                     .w(px(180.))
                     .header(
-                        SidebarHeader::new().child(
+                        div().w_full().px_3().py_2().child(
                             h_flex()
+                                .items_center()
                                 .gap_2()
                                 .child(img("icon/icon.png").size(px(32.)))
                                 .child(

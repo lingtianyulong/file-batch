@@ -1,6 +1,6 @@
-mod views;
 mod components;
 mod enums;
+mod views;
 
 use views::main_view::MainView;
 
@@ -40,9 +40,6 @@ fn main() {
         let mut options = TitleBar::window_options();
         options.window_bounds = Some(WindowBounds::Windowed(bounds));
 
-        open_window(options, cx, |_, cx| {
-            cx.new(MainView::new)
-        })
-        .detach_and_log_err(cx);
+        open_window(options, cx, |_, cx| cx.new(MainView::new)).detach_and_log_err(cx);
     });
 }
