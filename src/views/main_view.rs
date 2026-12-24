@@ -20,7 +20,7 @@ pub struct MainView {
 }
 
 impl MainView {
-    pub fn new(cx: &mut Context<Self>) -> Self {
+    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         // 初始化侧边菜单
         let menu = cx.new(|_| SideMenu::new(Page::Files));
 
@@ -41,9 +41,10 @@ impl MainView {
         })
         .detach();
 
+        // let window = cx.window();
         Self {
             current_page: Page::Files,
-            files_view: cx.new(|_| FilesView::new()),
+            files_view: cx.new(|cx| FilesView::new(window, cx)),
             settings_view: cx.new(|_| SettingsView::new()),
             batch_view: cx.new(|_| BatchView::new()),
             search_view: cx.new(|_| SearchView::new()),

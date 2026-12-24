@@ -40,6 +40,9 @@ fn main() {
         let mut options = TitleBar::window_options();
         options.window_bounds = Some(WindowBounds::Windowed(bounds));
 
-        open_window(options, cx, |_, cx| cx.new(MainView::new)).detach_and_log_err(cx);
+        open_window(options, cx, |window, cx| {
+            cx.new(|cx| MainView::new(window, cx))
+        })
+        .detach_and_log_err(cx);
     });
 }
