@@ -1,7 +1,7 @@
 use gpui_kit::assets::IconName;
-// use gpui_kit::component::Sizable;
+use gpui_kit::base::FocusableExt;
 use gpui_kit::component::{
-    // Icon,
+    Icon, Size,
     button::{Button, ButtonVariants as _},
     input::{Input, InputState},
 };
@@ -23,8 +23,8 @@ impl FilesView {
         Self {
             search_text: String::new(),
             selected_count: 0,
-            input_path: cx.new(|cx| InputState::new(window, cx)),
-            input_search: cx.new(|cx| InputState::new(window, cx)),
+            input_path: cx.new(|cx| InputState::new(window, cx).placeholder("计算机")),
+            input_search: cx.new(|cx| InputState::new(window, cx).placeholder("搜索")),
         }
     }
 }
@@ -60,16 +60,33 @@ impl Render for FilesView {
                             .items_center()
                             .justify_center()
                             .h_flex()
-                            .child(Input::new(&self.input_path).w_full().aria_label("label")),
+                            .child(
+                                Input::new(&self.input_path)
+                                    .w_full()
+                                    .focus_ring(false)
+                                    .aria_label("label")
+                                    .prefix(Icon::new(IconName::Monitor)),
+                            ),
                     )
+                    .gap_4()
                     .child(
                         div()
                             .w(relative(0.5))
                             .items_center()
-                            .justify_center()
                             .gap_2()
                             .h_flex()
-                            .child(Input::new(&self.input_search).w_full().aria_label("search"))
+                            .child(
+                                Input::new(&self.input_search)
+                                    .flex_1()
+                                    .aria_label("search")
+                                    .focus_ring(false)
+                                    .suffix(
+                                        Button::new("btn-search")
+                                            .icon(IconName::Search)
+                                            .ghost()
+                                            .mr(-Size::default().input_px()), // 搜索框使用默认尺寸，组件会在后缀右侧保留 10 像素，给搜索按钮加一个等量的负右边距
+                                    ),
+                            )
                             .child(Button::new("btn-set").icon(IconName::Settings).ghost())
                             .child(Button::new("btn-info").icon(IconName::Info).ghost()),
                     ),
