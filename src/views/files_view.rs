@@ -3,6 +3,7 @@ use gpui_kit::base::FocusableExt;
 use gpui_kit::component::{
     Icon, Size,
     button::{Button, ButtonVariants as _},
+    collapsible::Collapsible,
     input::{Input, InputState},
 };
 use gpui_kit::{base::StyledExt, *};
