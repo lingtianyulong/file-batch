@@ -41,7 +41,6 @@ impl MainView {
         })
         .detach();
 
-        // let window = cx.window();
         Self {
             current_page: Page::Files,
             files_view: cx.new(|cx| FilesView::new(window, cx)),

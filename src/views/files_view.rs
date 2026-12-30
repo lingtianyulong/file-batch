@@ -1,37 +1,49 @@
+use crate::components::file_table::FileDataTable;
 use gpui_kit::assets::IconName;
 use gpui_kit::base::FocusableExt;
+use gpui_kit::component::table::TableState;
 use gpui_kit::component::{
     Icon, Size,
     button::{Button, ButtonVariants as _},
-    collapsible::Collapsible,
     input::{Input, InputState},
+    tab::{Tab, TabBar},
 };
 use gpui_kit::{base::StyledExt, *};
 
+#[warn(dead_code)]
 pub struct FilesView {
+    // 当前选中的 tab 索引
+    selected_tab: usize,
     // 搜索关键词
-    search_text: String,
-    // 已选中文件数量
-    selected_count: usize,
+    // search_text: String,
+    // // 已选中文件数量
+    // selected_count: usize,
     // 输入框状态
     input_path: Entity<InputState>,
     // 搜索输入框状态
     input_search: Entity<InputState>,
+    // 文件表格
+    file_table: Entity<TableState<FileDataTable>>,
+    // file_table_state: Entity<FileDataTableState>,
 }
 
 impl FilesView {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         Self {
-            search_text: String::new(),
-            selected_count: 0,
+            selected_tab: 0,
+            // search_text: String::new(),
+            // selected_count: 0,
             input_path: cx.new(|cx| InputState::new(window, cx).placeholder("计算机")),
             input_search: cx.new(|cx| InputState::new(window, cx).placeholder("搜索")),
+            file_table: cx.new(|cx| TableState::new(FileDataTable::new(), window, cx)),
         }
     }
 }
 
 impl Render for FilesView {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // 用于在 TabBar 的点击回调里回写选中状态
+        let view = cx.entity();
         div()
             .v_flex()
             .size_full()
@@ -94,13 +106,83 @@ impl Render for FilesView {
             )
             .child(
                 div()
-                    .items_center()
-                    .child(format!("搜索关键词：{}", self.search_text)),
+                    .items_start()
+                    .justify_start()
+                    .h_flex()
+                    .gap_2()
+                    .w_full()
+                    .child(Button::new("btn-copy").icon(IconName::Copy).label("复制"))
+                    .child(
+                        Button::new("btn-cut")
+                            .icon(IconName::Scissors)
+                            .label("剪切"),
+                    )
+                    .child(Button::new("btn-del").icon(IconName::Delete).label("删除"))
+                    .child(
+                        Button::new("btn-rename")
+                            .icon(IconName::Pencil)
+                            .label("重命名"),
+                    )
+                    .child(
+                        Button::new("btn-new")
+                            .icon(IconName::FolderPlus)
+                            .label("新建文件夹"),
+                    )
+                    .child(
+                        Button::new("btn-zip")
+                            .icon(IconName::FolderDot)
+                            .label("压缩"),
+                    )
+                    .child(
+                        Button::new("btn-more")
+                            .icon(IconName::Ellipsis)
+                            .label("更多")
+                            .dropdown_caret(true),
+                    ),
             )
             .child(
                 div()
+                    .h(relative(0.5))
                     .items_center()
-                    .child(format!("已选择文件：{}", self.selected_count)),
+                    .justify_start()
+                    .w_full()
+                    .child(self.file_table.clone()),
+            )
+            .child(
+                div()
+                    .h_flex()
+                    .items_center()
+                    .justify_start()
+                    .w_full()
+                    .child(
+                        TabBar::new("tab-bar")
+                            .selected_index(self.selected_tab)
+                            .underline()
+                            .on_click(move |ix, _window, cx| {
+                                let ix = *ix;
+                                view.update(cx, |this, cx| {
+                                    if this.selected_tab != ix {
+                                        this.selected_tab = ix;
+                                        cx.notify();
+                                    }
+                                });
+                            })
+                            .child(
+                                Tab::new()
+                                    .label("文件详情")
+                                    .prefix(Icon::new(IconName::Info)),
+                            )
+                            .child(
+                                Tab::new()
+                                    .label("操作日志")
+                                    .prefix(Icon::new(IconName::Logs)),
+                            )
+                            .child(
+                                Tab::new()
+                                    .label("任务列表")
+                                    .prefix(Icon::new(IconName::List)),
+                            ),
+                    ),
             )
     }
 }
